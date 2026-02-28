@@ -1,0 +1,13 @@
+# pure functions 
+3 #calculations
+def top_10_by_gdp(data, continent, year):
+    ...
+
+def bottom_10_by_gdp(data, continent, year):
+    ...
+
+def gdp_growth_rate(data, continent, start_year, end_year):
+    ...
+
+def average_gdp_by_continent(data, start_year, end_year):
+    ...
