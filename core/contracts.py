@@ -1,13 +1,18 @@
-#core - handling input/output plugins 
+from typing import Protocol, List, Dict, Any, runtime_checkable
 
-from typing import Protocol, List, Any, runtime_checkable
+@runtime_checkable
+class DataReader(Protocol):
+    """Input plugin interface"""
+    def read(self, file_path: str) -> None:
+        ...
 
 @runtime_checkable
 class DataSink(Protocol):
-    def write(self, data: dict) -> None:
+    """Output plugin interface"""
+    def write(self, results: Dict[str, Any]) -> None:
         ...
 
-
 class PipelineService(Protocol):
-    def execute(self, raw_data: List[Any]) -> None:
+    """Inbound Abstraction: Core service receiving raw data"""
+    def execute(self, raw_data: List[Dict[str, Any]]) -> None:
         ...

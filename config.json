@@ -1,0 +1,21 @@
+{
+  "input": {
+    "type": "csv",
+    "path": "data/gdp_with_continent_filled.csv"
+  },
+  "output": {
+    "type": "console"
+  },
+  "parameters": {
+    "continent": "Asia",
+    "year": 2023,
+    "start_year": 2010,
+    "end_year": 2023,
+    "decline_years": 5,
+    "top_n": 2,
+    "bottom_n": 10
+  },
+  "tasks": [
+    "top_10_by_gdp"
+  ]
+}
