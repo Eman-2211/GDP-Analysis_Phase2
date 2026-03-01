@@ -2,10 +2,6 @@ from typing import Dict, Any
 from core.contracts import DataSink
 
 class ConsoleWriter(DataSink):
-    """
-    Console output plugin.
-    Implements the DataSink protocol by providing write(results: Dict[str, Any]).
-    """
 
     def write(self, results: Dict[str, Any]) -> None:
         print("\n" + "=" * 50)
@@ -21,9 +17,9 @@ class ConsoleWriter(DataSink):
             elif isinstance(value, dict) and value:
                 for subkey, subval in value.items():
                     print(f"{subkey}: {subval}")
-            elif not value:  # Catches empty lists, dicts, or None
+            elif not value: 
                 print("No data available.")
             else:
                 print(value)
 
-            print()  # Extra line for readability
+            print() 

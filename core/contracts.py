@@ -1,13 +1,14 @@
+# abstract or interface 
 from typing import Protocol, List, Dict, Any, runtime_checkable
 
 @runtime_checkable
-class DataReader(Protocol):
+class DataReader(Protocol):  
     """Input plugin interface"""
     def read(self, file_path: str) -> None:
         ...
 
 @runtime_checkable
-class DataSink(Protocol):
+class DataSink(Protocol):  
     """Output plugin interface"""
     def write(self, results: Dict[str, Any]) -> None:
         ...
