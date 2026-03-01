@@ -10,6 +10,7 @@ class CSVReader:
             df = pd.read_csv(file_path)
             if df.empty:
                 raise ValueError("The CSV file is completely empty.")
+            # exccution
             self.service.execute(df.to_dict(orient="records"))
         except FileNotFoundError:
             print(f"INPUT ERROR: Data file not found at {file_path}")

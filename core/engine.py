@@ -91,6 +91,7 @@ class TransformationEngine:
                 else:
                     print(f"WARNING: Task '{task}' not recognized.")
 
+            #writing .output
             self.sink.write(results)
             
         except ValueError as e:

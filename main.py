@@ -5,15 +5,19 @@ from core.engine import TransformationEngine
 from plugins.inputs.csv_reader import CSVReader
 from plugins.inputs.json_reader import JSONReader
 from plugins.outputs.console_writer import ConsoleWriter
+from plugins.outputs.chart_writer import GraphicsChartWriter
 
 INPUT_DRIVERS = {"json": JSONReader, "csv": CSVReader}
-OUTPUT_DRIVERS = {"console": ConsoleWriter}
-
+OUTPUT_DRIVERS = {
+    "console": ConsoleWriter, 
+    "chart": GraphicsChartWriter
+}
 def bootstrap():
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
     config_path = os.path.join(base_dir, 'config.json')
 
+    # config.json reading
     try:
         with open(config_path, 'r') as f:
             config = json.load(f)
@@ -29,6 +33,7 @@ def bootstrap():
         out_type = config.get('output', {}).get('type')
         if out_type not in OUTPUT_DRIVERS:
             raise ValueError(f"Output type '{out_type}' is not registered in OUTPUT_DRIVERS.")
+        # output object creation
         sink = OUTPUT_DRIVERS[out_type]()
       
         engine = TransformationEngine(sink=sink, config=config)
@@ -42,6 +47,7 @@ def bootstrap():
             raise ValueError("No input 'path' specified in config.json.")
             
         absolute_in_path = os.path.join(base_dir, raw_in_path) 
+        # input object
         source = INPUT_DRIVERS[in_type](service=engine)
 
         source.read(absolute_in_path)
