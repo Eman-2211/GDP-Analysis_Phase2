@@ -1,76 +1,116 @@
-import pandas as pd
 from typing import List, Dict, Any
+from functools import reduce
+from collections import defaultdict
 
-def top_10_by_gdp(df: pd.DataFrame, continent: str, year: int) -> List[Dict]:
+to_year = lambda y: str(y)
 
-    y = str(year)
-    filtered = df[(df["Continent"] == continent)
-                   & (df[y].notna())]
 
-    return filtered.nlargest(10, y)["Country Name"].tolist()
+# 1
+def top_10_by_gdp(data: List[Dict], continent: str, year: int) -> List[str]:
 
-def bottom_10_by_gdp(df: pd.DataFrame, continent: str, year: int) -> List[Dict]:
+    y = to_year(year)
+    filtered = filter(lambda row: row.get("Continent") == continent and row.get(y) is not None, data)
+    sorted_data = sorted(filtered, key=lambda row: row[y], reverse=True)
+    return list(map(lambda row: row["Country Name"], sorted_data))[:10]
 
-    y = str(year)
-    filtered = df[(df["Continent"] == continent)
-                   & (df[y].notna())]
-    return filtered.nsmallest(10, y)["Country Name"].tolist()
+# 2
+def bottom_10_by_gdp(data: List[Dict], continent: str, year: int) -> List[str]:
 
-def gdp_growth_rate(df: pd.DataFrame, continent: str, start_year: int, end_year: int) -> List[Dict]:
+    y = to_year(year)
+    filtered = filter(lambda row: row.get("Continent") == continent and row.get(y) is not None, data)
+    sorted_data = sorted(filtered, key=lambda row: row[y])
+    return list(map(lambda row: row["Country Name"], sorted_data))[:10]
 
-    sy, ey = str(start_year), str(end_year)
-    filtered = df[(df["Continent"] == continent) & 
-                  (df[sy].notna()) & (df[ey].notna()) & (df[sy] != 0)].copy()
+
+# 3
+def gdp_growth_rate(data: List[Dict], continent: str, start_year: int, end_year: int) -> List[Dict]:
+
+    sy, ey = map(to_year, (start_year, end_year))
+    valid_rows = filter(lambda row: row.get("Continent") == continent and row.get(sy) and row.get(ey) and row.get(sy) != 0, data)
     
-    filtered["Growth %"] = round(((filtered[ey] - filtered[sy]) / filtered[sy]) * 100, 2)
+    return list(map(lambda row: {
+        "Country": row["Country Name"], 
+        "Growth %": round(((row[ey] - row[sy]) / row[sy]) * 100, 2)
+    }, valid_rows))
 
-    return filtered[["Country Name", "Growth %"]].rename(columns={"Country Name": "Country"}).to_dict(orient="records")
 
-def average_gdp_by_continent(df: pd.DataFrame, start_year: int, end_year: int) -> Dict[str, float]:
+# 4
+def average_gdp_by_continent(data: List[Dict], start_year: int, end_year: int) -> Dict[str, float]:
 
-    years = [str(y) for y in range(start_year, end_year + 1)]
-    df_copy = df[["Continent"] + years].copy()
+    years = list(map(to_year, range(start_year, end_year + 1)))
     
-    df_copy["CountryAvg"] = df_copy[years].mean(axis=1, skipna=True)
+    def country_avg(row):
+        vals = list(filter(None, map(row.get, years)))
+        return (row["Continent"], sum(vals) / len(vals)) if vals else None
 
-    return df_copy.groupby("Continent")["CountryAvg"].mean().round(2).to_dict()
-
-def total_global_gdp_trend(df: pd.DataFrame, start_year: int, end_year: int) -> Dict[int, float]:
-    years = [str(y) for y in range(start_year, end_year + 1)]
-    return {int(y): float(df[y].sum(skipna=True)) for y in years}
-
-def fastest_growing_continent(df: pd.DataFrame, start_year: int, end_year: int) -> str:
-    sy, ey = str(start_year), str(end_year)
-    filtered = df[(df[sy].notna()) & (df[ey].notna()) & (df[sy] != 0)].copy()
+    valid = filter(None, map(country_avg, data))
     
-    filtered["Growth"] = ((filtered[ey] - filtered[sy]) / filtered[sy]) * 100
-    avg_growth = filtered.groupby("Continent")["Growth"].mean()
-    
-    return str(avg_growth.idxmax()) if not avg_growth.empty else "None"
-
-def consistent_decline(df: pd.DataFrame, continent: str, decline_years: int, end_year: int) -> List[str]:
-    start_year = end_year - decline_years + 1
-    years = [str(y) for y in range(start_year, end_year + 1)]
-    
-    # Keep only rows for the continent that have data for all required years
-    filtered = df[(df["Continent"] == continent) & (df[years].notna().all(axis=1))]
-    
-    def is_declining(row):
-        vals = row[years].values
-        return all(vals[i] > vals[i + 1] for i in range(len(vals) - 1))
+    def reducer(acc, item):
+        cont, avg = item
+        acc[cont] = acc.get(cont, []) + [avg]
+        return acc
         
-    declining_countries = filtered[filtered.apply(is_declining, axis=1)]
-    return declining_countries["Country Name"].tolist()
+    grouped = reduce(reducer, valid, {})
+    return {cont: round(sum(vals) / len(vals), 2) for cont, vals in grouped.items() if len(vals) > 0}
 
-def contribution_by_continent(df: pd.DataFrame, start_year: int, end_year: int) -> Dict[str, float]:
-    years = [str(y) for y in range(start_year, end_year + 1)]
-    df_copy = df[["Continent"] + years].copy()
+
+# 5
+def total_global_gdp_trend(data: List[Dict], start_year: int, end_year: int) -> Dict[int, float]:
+
+    return {
+        year: sum(filter(None, map(lambda row: row.get(to_year(year)), data))) 
+        for year in range(start_year, end_year + 1)
+    }
+
+# 6
+def fastest_growing_continent(data: List[Dict], start_year: int, end_year: int) -> str:
+
+    sy, ey = map(to_year, (start_year, end_year))
+    valid = filter(lambda row: row.get(sy) and row.get(ey) and row.get(sy) != 0, data)
     
-    df_copy["TotalGDP"] = df_copy[years].sum(axis=1, skipna=True)
-    continent_totals = df_copy.groupby("Continent")["TotalGDP"].sum()
+    def reducer(acc, row):
+        cont = row["Continent"]
+        growth = ((row[ey] - row[sy]) / row[sy]) * 100
+        acc[cont] = acc.get(cont, []) + [growth]
+        return acc
+        
+    grouped = reduce(reducer, valid, {})
+    if not grouped: 
+        return "No Data Available"
     
-    global_total = continent_totals.sum()
-    if global_total == 0:
+    avg_growth = {cont: sum(vals) / len(vals) for cont, vals in grouped.items() if len(vals) > 0}
+    return max(avg_growth, key=avg_growth.get) if avg_growth else "No Data Available"
+
+
+# 7
+def consistent_decline(data: List[Dict], continent: str, decline_years: int, end_year: int) -> List[str]:
+
+    start_year = end_year - decline_years + 1
+    years = list(map(to_year, range(start_year, end_year + 1)))
+    
+    is_declining = lambda vals: all(vals[i] > vals[i + 1] for i in range(len(vals) - 1))
+    
+    valid = filter(lambda row: row.get("Continent") == continent and len(list(filter(None, map(row.get, years)))) == decline_years, data)
+    declining = filter(lambda row: is_declining(list(map(row.get, years))), valid)
+    
+    return list(map(lambda row: row["Country Name"], declining))
+
+# 8
+def contribution_by_continent(data: List[Dict], start_year: int, end_year: int) -> Dict[str, float]:
+
+    years = list(map(str, range(start_year, end_year + 1)))
+    
+    def reducer(acc, row):
+        cont = row["Continent"]
+        total = sum(filter(None, map(row.get, years)))
+        if total: 
+            acc[cont] += total
+        return acc
+        
+    continent_totals = reduce(reducer, data, defaultdict(float))
+    global_total = sum(continent_totals.values())
+    
+    if not global_total or global_total == 0: 
         return {}
         
-    return ((continent_totals / global_total) * 100).round(2).to_dict()
+    return {k: round((v / global_total) * 100, 2) for k, v in continent_totals.items()}
