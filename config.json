@@ -4,7 +4,7 @@
     "path": "data/gdp_with_continent_filled.csv"
   },
   "output": {
-    "type": "console"
+    "type": "chart"
   },
   "parameters": {
     "continent": "Asia",
@@ -16,6 +16,7 @@
     "bottom_n": 10
   },
   "tasks": [
-    "top_10_by_gdp"
+    "average_gdp_by_continent",
+    "total_global_gdp_trend"
   ]
 }

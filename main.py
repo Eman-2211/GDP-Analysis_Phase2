@@ -1,12 +1,14 @@
 from plugins.inputs.csv_reader import CSVReader
 from plugins.inputs.json_reader import JSONReader
-from plugins.outputs.console_writer import ConsoleWriter
+from plugins.outputs.console_writer import ConsoleWriter 
+from plugins.outputs.chart_writer import ChartOutput
+
 import json
 from core.engine import TransformationEngine
 from plugins.outputs.console_writer import ConsoleWriter 
 
 INPUT_DRIVERS = {"json": JSONReader, "csv": CSVReader}
-OUTPUT_DRIVERS = {"console": ConsoleWriter}
+OUTPUT_DRIVERS = {"console": ConsoleWriter , "chart" : ChartOutput }
 
 def bootstrap():
     with open('config.json', 'r') as f:
