@@ -8,17 +8,24 @@
   },
   "parameters": {
     "continent": "Asia",
-    "year": 2023,
-    "start_year": 2010,
+    "year": 1990,
+    "start_year": 1990,
     "end_year": 2023,
     "decline_years": 5,
     "top_n": 2,
     "bottom_n": 10
   },
   "tasks": [
-    "average_gdp_by_continent",
-    "top_10_by_gdp",
-    "bottom_10_by_gdp",
-    "gdp_growth_rate"  
+            
+           
+            "fastest_growing_continent",
+              "top_10_by_gdp",
+            "bottom_10_by_gdp",
+            "gdp_growth_rate",
+            "average_gdp_by_continent",
+            "total_global_gdp_trend",
+            "consistent_decline",
+            "contribution_by_continent"
+          
   ]
 }
