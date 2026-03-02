@@ -3,7 +3,7 @@ from core.contracts import DataSink
 
 class ConsoleWriter(DataSink):
     """
-    Console output plugin.
+    Console output plugin.git 
     Implements the DataSink protocol by providing write(results: Dict[str, Any]).
     """
 

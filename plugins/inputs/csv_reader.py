@@ -9,3 +9,4 @@ class CSVReader:
         df = pd.read_csv(file_path)
         self.service.execute(df.to_dict(orient="records"))
 
+ 
