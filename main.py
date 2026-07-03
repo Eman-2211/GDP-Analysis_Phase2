@@ -5,12 +5,12 @@ from core.engine import TransformationEngine
 from plugins.inputs.csv_reader import CSVReader
 from plugins.inputs.json_reader import JSONReader
 from plugins.outputs.console_writer import ConsoleWriter
-from plugins.outputs.chart_writer import GraphicsChartWriter
+from plugins.outputs.chart_writer import ChartOutput
 
 INPUT_DRIVERS = {"json": JSONReader, "csv": CSVReader}
 OUTPUT_DRIVERS = {
     "console": ConsoleWriter, 
-    "chart": GraphicsChartWriter
+    "chart": ChartOutput
 }
 def bootstrap():
 
