@@ -1,4 +1,4 @@
-# GDP Analysis - Phase 2
+# Modular-Orchestration-and-Dependency-Inversion-Phase-2-
 
 Phase 2 of the SDA Project: A Python-based data transformation and analytics engine for exploring global GDP trends.
 
